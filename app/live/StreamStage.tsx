@@ -36,9 +36,16 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
   async function handleSendMessage(e: React.FormEvent) {
     e.preventDefault();
     if (!inputText.trim() || isSending) return;
-    await send(inputText.trim());
+    const sender = isSeller ? 'Seller' : username;
+    await send(`${sender}: ${inputText.trim()}`);
     setInputText('');
+
+    
   }
+
+
+  const [username, setUsername] = useState('');
+  const [tempUsername, setTempUsername] = useState('');
 
   return (
     <div className="relative h-dvh w-full bg-black text-white overflow-hidden">
@@ -49,6 +56,28 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
           {cameraTrack ? 'LIVE' : 'OFFLINE'}
         </span>
 
+        {!isSeller && !username ? <div className="flex rounded-lg flex-col justify-around items-center fixed z-50 bg-black/75 inset-0 m-auto w-11/12 max-w-md h-1/2">
+          <p>Enter a username to continue:</p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const nextUsername = tempUsername.trim();
+              if (nextUsername) setUsername(nextUsername);
+            }}
+            className="flex w-10/12 gap-2"
+          >
+            <input
+              type="text"
+              placeholder="Username"
+              className="flex-1 rounded-full bg-white/10 px-3 py-2 text-white placeholder-white/50 backdrop-blur-md outline-none"
+              value={tempUsername}
+              onChange={(e) => setTempUsername(e.target.value)}
+            />
+            <button type="submit" className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-black disabled:opacity-50">
+              Set
+            </button>
+          </form>
+        </div> : null}
         {isSeller && (
           <button
             onClick={handleFlipCamera}
@@ -61,14 +90,23 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
 
       <div className="absolute bottom-0 left-0 right-0 z-10 p-4 bg-gradient-to-t from-black/80 to-transparent">
         <div ref={chatContainerRef} className="mb-3 max-h-56 overflow-y-auto space-y-1.5">
-          {chatMessages.map((msg) => (
-            <div key={msg.id || msg.timestamp} className="w-fit rounded-2xl bg-black/50 px-3 py-1.5 text-sm backdrop-blur-sm">
-              <span className="font-bold text-amber-300 mr-2">
-                {msg.from?.identity || 'User'}:
-              </span>
-              <span>{msg.message}</span>
-            </div>
-          ))}
+          {chatMessages.map((msg) => {
+            const separatorIndex = msg.message.indexOf(':');
+            const sender = separatorIndex >= 0 ? msg.message.slice(0, separatorIndex) : '';
+            const message = separatorIndex >= 0 ? msg.message.slice(separatorIndex + 1).trimStart() : msg.message;
+
+            console.log(msg);
+            return (
+              <div key={msg.id || msg.timestamp} className="w-fit rounded-2xl bg-black/50 px-3 py-1.5 text-sm backdrop-blur-sm">
+                {sender && (
+                  <span className="font-bold text-amber-300 mr-2">
+                    {sender}
+                  </span>
+                )}
+                <span>{message}</span>
+              </div>
+            );
+          })}
         </div>
 
 
