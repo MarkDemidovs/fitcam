@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   useTracks,
   VideoTrack,
@@ -15,6 +15,14 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
 
   const { chatMessages, send, isSending } = useChat();
   const [inputText, setInputText] = useState('');
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const chatContainer = chatContainerRef.current;
+    if (chatContainer) {
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+  }, [chatMessages]);
 
   const { localParticipant } = useLocalParticipant();
   const [facingMode, setFacingMode] = useState<'user' | 'environment'>('environment');
@@ -52,7 +60,7 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
       </div>
 
       <div className="absolute bottom-0 left-0 right-0 z-10 p-4 bg-gradient-to-t from-black/80 to-transparent">
-        <div className="mb-3 max-h-56 overflow-y-auto space-y-1.5">
+        <div ref={chatContainerRef} className="mb-3 max-h-56 overflow-y-auto space-y-1.5">
           {chatMessages.map((msg) => (
             <div key={msg.id || msg.timestamp} className="w-fit rounded-2xl bg-black/50 px-3 py-1.5 text-sm backdrop-blur-sm">
               <span className="font-bold text-amber-300 mr-2">
