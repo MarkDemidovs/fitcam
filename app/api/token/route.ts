@@ -1,12 +1,17 @@
 import { AccessToken } from 'livekit-server-sdk';
+import { currentUser } from '@clerk/nextjs/server';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(req: NextRequest) {
   const room = req.nextUrl.searchParams.get('room') || 'fitcam-demo';
-  const role = req.nextUrl.searchParams.get('role') || 'viewer';
-  const username =
+
+  const user = await currentUser();
+  const isSeller = Boolean(user && user.username === room);
+
+  const identity =
+    (isSeller && user?.username) ||
     req.nextUrl.searchParams.get('username') ||
-    `${role === 'seller' ? 'Seller' : 'Buyer'}-${Math.floor(1000 + Math.random() * 9000)}`;
+    `Buyer-${Math.floor(1000 + Math.random() * 9000)}`;
 
   if (!process.env.LIVEKIT_API_KEY || !process.env.LIVEKIT_API_SECRET) {
     return NextResponse.json(
@@ -19,7 +24,7 @@ export async function GET(req: NextRequest) {
     process.env.LIVEKIT_API_KEY,
     process.env.LIVEKIT_API_SECRET,
     {
-      identity: username,
+      identity,
       ttl: '2h',
     }
   );
@@ -27,9 +32,9 @@ export async function GET(req: NextRequest) {
   at.addGrant({
     roomJoin: true,
     room,
-    canPublish: role === 'seller', // Only seller broadcasts video/audio
-    canSubscribe: true,            // Everyone watches the stream
-    canPublishData: true,          // Everyone can chat in real time
+    canPublish: isSeller,
+    canSubscribe: true,
+    canPublishData: true,
   });
 
   const token = await at.toJwt();
