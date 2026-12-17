@@ -34,10 +34,22 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
 
   return (
     <div className="relative h-dvh w-full bg-black text-white overflow-hidden">
-      {/* TODO 1: Render <VideoTrack trackRef={cameraTrack} className="h-full w-full object-cover" /> if cameraTrack exists, otherwise a "Waiting for seller..." placeholder */}
       {cameraTrack ? <VideoTrack trackRef={cameraTrack} className="h-full w-full object-cover" /> : <p>Waiting for seller...</p>}
 
-      {/* TODO 2: Top bar with a red "LIVE" badge and a "Flip Camera" button (only if isSeller is true) */}
+      <div className="absolute top-4 left-4 right-4 z-10 flex items-center justify-between">
+        <span className="rounded-full bg-red-600 px-3 py-1 text-xs font-bold">
+          {cameraTrack ? 'LIVE' : 'OFFLINE'}
+        </span>
+
+        {isSeller && (
+          <button
+            onClick={handleFlipCamera}
+            className="rounded-full bg-black/60 px-4 py-2 text-xs font-medium backdrop-blur-md"
+          >
+            Flip Camera
+          </button>
+        )}
+      </div>
 
       {/* TODO 3: Bottom transparent chat overlay:
           - Map over `chatMessages` showing `msg.from?.identity` and `msg.message`
