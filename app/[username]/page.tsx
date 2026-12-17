@@ -1,12 +1,27 @@
 import { clerkClient, currentUser } from '@clerk/nextjs/server';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 import LiveRoomClient from './LiveRoomClient';
 
-export default async function SellerRoomPage({
-    params,
-}: {
+type SellerRoomPageProps = {
     params: Promise<{ username: string }>;
-}) {
+};
+
+export default function SellerRoomPage({ params }: SellerRoomPageProps) {
+    return (
+        <Suspense
+            fallback={
+                <p className="flex h-dvh items-center justify-center bg-black text-white">
+                    Loading stream...
+                </p>
+            }
+        >
+            <SellerRoom params={params} />
+        </Suspense>
+    );
+}
+
+async function SellerRoom({ params }: SellerRoomPageProps) {
     const { username } = await params;
 
     const client = await clerkClient();
