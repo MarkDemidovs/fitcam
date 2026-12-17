@@ -2,7 +2,10 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { LiveKitRoom } from '@livekit/components-react';
+import { LiveKitRoom, RoomAudioRenderer } from '@livekit/components-react';
+import StreamStage from "./StreamStage"
+import '@livekit/components-styles';
+
 
 export function LiveStream() {
     const [token, setToken] = useState('');
@@ -32,7 +35,9 @@ export function LiveStream() {
             video={isSeller}
             audio={isSeller}
         >
-            {/* Camera feed & chat will go here */}
+            <StreamStage isSeller={isSeller}/>
+            <RoomAudioRenderer />
+
         </LiveKitRoom>
 
     )
