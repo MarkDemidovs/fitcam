@@ -51,9 +51,36 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
         )}
       </div>
 
-      {/* TODO 3: Bottom transparent chat overlay:
-          - Map over `chatMessages` showing `msg.from?.identity` and `msg.message`
-          - A <form onSubmit={handleSendMessage}> with an <input> tied to `inputText` and a Send button */}
+      <div className="absolute bottom-0 left-0 right-0 z-10 p-4 bg-gradient-to-t from-black/80 to-transparent">
+        <div className="mb-3 max-h-56 overflow-y-auto space-y-1.5">
+          {chatMessages.map((msg) => (
+            <div key={msg.id || msg.timestamp} className="w-fit rounded-2xl bg-black/50 px-3 py-1.5 text-sm backdrop-blur-sm">
+              <span className="font-bold text-amber-300 mr-2">
+                {msg.from?.identity || 'User'}:
+              </span>
+              <span>{msg.message}</span>
+            </div>
+          ))}
+        </div>
+
+
+        <form onSubmit={handleSendMessage} className="flex gap-2">
+          <input
+            type="text"
+            value={inputText}
+            onChange={(e) => setInputText(e.target.value)}
+            placeholder="Type item number (e.g. 104)..."
+            className="flex-1 rounded-full bg-white/15 px-4 py-2 text-sm text-white placeholder-white/60 backdrop-blur-md outline-none"
+          />
+          <button
+            type="submit"
+            disabled={isSending}
+            className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-black disabled:opacity-50"
+          >
+            Send
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
