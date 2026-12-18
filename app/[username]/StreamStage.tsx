@@ -29,8 +29,15 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
 
   async function handleFlipCamera() {
     const next = facingMode === 'environment' ? 'user' : 'environment';
+    const cameraTrack = localParticipant.getTrackPublication(Track.Source.Camera)?.track;
+
+    if (cameraTrack) {
+      await cameraTrack.restartTrack({ facingMode: next });
+    } else {
+      await localParticipant.setCameraEnabled(true, { facingMode: next });
+    }
+
     setFacingMode(next);
-    await localParticipant.setCameraEnabled(true, { facingMode: next });
   }
 
   async function handleSendMessage(e: React.FormEvent) {
