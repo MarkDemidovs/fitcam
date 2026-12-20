@@ -6,6 +6,7 @@ import {
   VideoTrack,
   useChat,
   useLocalParticipant,
+  useParticipants,
 } from '@livekit/components-react';
 import { Track } from 'livekit-client';
 
@@ -16,6 +17,7 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
   const { chatMessages, send, isSending } = useChat();
   const [inputText, setInputText] = useState('');
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  
 
   useLayoutEffect(() => {
     const chatContainer = chatContainerRef.current;
@@ -54,6 +56,7 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
   const [username, setUsername] = useState('');
   const [tempUsername, setTempUsername] = useState('');
 
+  const participants = useParticipants();
   return (
     <div className="relative h-dvh w-full bg-black text-white overflow-hidden">
       {cameraTrack ? <VideoTrack trackRef={cameraTrack} className="h-full w-full object-cover" /> : <p>Waiting for seller...</p>}
@@ -85,14 +88,19 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
             </button>
           </form>
         </div> : null}
-        {isSeller && (
-          <button
-            onClick={handleFlipCamera}
-            className="rounded-full bg-black/60 px-4 py-2 text-xs font-medium backdrop-blur-md"
-          >
-            Flip Camera
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          <div className="rounded-full bg-black/60 px-3 py-1 text-xs font-bold backdrop-blur-md">
+            👁️ <span>{participants.length}</span>
+          </div>
+          {isSeller && (
+            <button
+              onClick={handleFlipCamera}
+              className="rounded-full bg-black/60 px-4 py-2 text-xs font-medium backdrop-blur-md"
+            >
+              Flip Camera
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="absolute bottom-0 left-0 right-0 z-10 p-4 bg-gradient-to-t from-black/80 to-transparent">
