@@ -1,7 +1,11 @@
 import { Show, SignInButton, UserButton } from '@clerk/nextjs';
+import { currentUser } from '@clerk/nextjs/server';
+import Link from 'next/link';
 import { Suspense } from 'react';
 
-export default function Home() {
+export default async function Home() {
+  const user = await currentUser();
+
   return (
     <main>
       <h1>fitcam</h1>
@@ -11,6 +15,14 @@ export default function Home() {
         </Show>
         <Show when="signed-in">
           <UserButton />
+          {user?.username && (
+            <Link
+              href={`/${encodeURIComponent(user.username)}`}
+              className="inline-flex rounded-full bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-700"
+            >
+              Go Live
+            </Link>
+          )}
         </Show>
       </Suspense>
 
