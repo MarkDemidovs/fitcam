@@ -8,7 +8,7 @@ import {
   useLocalParticipant,
   useParticipants,
 } from '@livekit/components-react';
-import { Track } from 'livekit-client';
+import { Track, VideoPresets } from 'livekit-client';
 
 export default function StreamStage({ isSeller }: { isSeller: boolean }) {
   const tracks = useTracks([Track.Source.Camera]);
@@ -34,9 +34,15 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
     const cameraTrack = localParticipant.getTrackPublication(Track.Source.Camera)?.track;
 
     if (cameraTrack) {
-      await cameraTrack.restartTrack({ facingMode: next });
+      await cameraTrack.restartTrack({
+        facingMode: next,
+        resolution: VideoPresets.h720.resolution,
+      });
     } else {
-      await localParticipant.setCameraEnabled(true, { facingMode: next });
+      await localParticipant.setCameraEnabled(true, {
+        facingMode: next,
+        resolution: VideoPresets.h720.resolution,
+      });
     }
 
     setFacingMode(next);
