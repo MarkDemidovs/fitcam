@@ -32,7 +32,7 @@ export default function LiveRoomClient({
       serverUrl={process.env.NEXT_PUBLIC_LIVEKIT_URL}
       connect={true}
       video={isSeller ? { resolution: VideoPresets.h720.resolution } : false}
-      audio={isSeller}
+      audio={false}
     >
       <StreamStage isSeller={isSeller} />
       <RoomAudioRenderer />

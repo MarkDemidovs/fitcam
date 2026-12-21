@@ -1,14 +1,15 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   useTracks,
   VideoTrack,
   useChat,
   useLocalParticipant,
   useParticipants,
+  useConnectionState,
 } from '@livekit/components-react';
-import { Track, VideoPresets } from 'livekit-client';
+import { ConnectionState, Track, VideoPresets } from 'livekit-client';
 
 export default function StreamStage({ isSeller }: { isSeller: boolean }) {
   const tracks = useTracks([Track.Source.Camera]);
@@ -26,8 +27,43 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
     }
   }, [chatMessages]);
 
-  const { localParticipant } = useLocalParticipant();
+  const {
+    localParticipant,
+    isMicrophoneEnabled,
+    lastMicrophoneError,
+  } = useLocalParticipant();
+  const connectionState = useConnectionState();
+  const micStartupAttempted = useRef(false);
+  const [micActionError, setMicActionError] = useState('');
   const [facingMode, setFacingMode] = useState<'user' | 'environment'>('environment');
+
+  useEffect(() => {
+    if (
+      !isSeller ||
+      connectionState !== ConnectionState.Connected ||
+      micStartupAttempted.current
+    ) {
+      return;
+    }
+
+    micStartupAttempted.current = true;
+    localParticipant.setMicrophoneEnabled(true).catch((error: unknown) => {
+      setMicActionError(
+        error instanceof Error ? error.message : 'Could not start the microphone.',
+      );
+    });
+  }, [connectionState, isSeller, localParticipant]);
+
+  async function handleToggleMicrophone() {
+    setMicActionError('');
+    try {
+      await localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled);
+    } catch (error) {
+      setMicActionError(
+        error instanceof Error ? error.message : 'Could not access the microphone.',
+      );
+    }
+  }
 
   async function handleFlipCamera() {
     const next = facingMode === 'environment' ? 'user' : 'environment';
@@ -106,8 +142,33 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
               Flip Camera
             </button>
           )}
+          {isSeller && (
+            <button
+              onClick={handleToggleMicrophone}
+              className="rounded-full bg-black/60 px-4 py-2 text-xs font-medium backdrop-blur-md"
+              title={isMicrophoneEnabled ? 'Mute microphone' : 'Enable microphone'}
+            >
+              {isMicrophoneEnabled ? 'Mic On' : 'Mic Off'}
+            </button>
+          )}
         </div>
       </div>
+
+      {isSeller && (micActionError || lastMicrophoneError) && (
+        <div
+          role="alert"
+          className="absolute left-4 right-4 top-16 z-20 rounded-lg bg-red-950/90 px-4 py-3 text-sm backdrop-blur-md"
+        >
+          <span>Microphone error: {micActionError || lastMicrophoneError?.message}</span>
+          <button
+            type="button"
+            onClick={handleToggleMicrophone}
+            className="ml-3 rounded-full bg-white px-3 py-1 text-xs font-semibold text-black"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       <div className="absolute bottom-0 left-0 right-0 z-10 p-4 bg-gradient-to-t from-black/80 to-transparent">
         <div ref={chatContainerRef} className="mb-3 max-h-56 overflow-y-auto space-y-1.5">
