@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { LiveKitRoom, RoomAudioRenderer } from '@livekit/components-react';
-import { VideoPresets } from 'livekit-client';
 import '@livekit/components-styles';
 import StreamStage from './StreamStage';
 
@@ -31,7 +30,7 @@ export default function LiveRoomClient({
       token={token}
       serverUrl={process.env.NEXT_PUBLIC_LIVEKIT_URL}
       connect={true}
-      video={isSeller ? { resolution: VideoPresets.h720.resolution } : false}
+      video={false}
       audio={false}
     >
       <StreamStage isSeller={isSeller} />
