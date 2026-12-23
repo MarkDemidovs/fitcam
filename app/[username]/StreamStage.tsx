@@ -240,11 +240,11 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
       </main>
 
       {!isSeller ? (
-        <dialog className="popup" ref={popupRef} aria-labelledby="popup-title" onCancel={() => setTempUsername(username)}>
-          <h2 id="popup-title">Choose a username</h2>
-          <p>It’s temporary. You only need one to chat.</p>
-          <form onSubmit={handleUsernameSubmit} noValidate>
-            <label htmlFor="username">Username</label>
+          <dialog className="popup m-auto" ref={popupRef} aria-labelledby="popup-title" onCancel={() => setTempUsername(username)}>
+            <h2 id="popup-title ">Choose a username</h2>
+            <p>It’s temporary. You only need one to chat.</p>
+            <form onSubmit={handleUsernameSubmit} noValidate>
+              <label htmlFor="username">Username</label>
             <input className="field" id="username" ref={usernameRef} name="username" type="text" maxLength={20} autoComplete="off" aria-describedby="username-error" value={tempUsername} onChange={(event) => { setTempUsername(event.target.value); setUsernameError(''); }} />
             <p className="error" id="username-error" role="alert">{usernameError}</p>
             <button className="button action" type="submit">{username ? 'Save' : 'Join the chat'}</button>
