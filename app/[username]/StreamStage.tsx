@@ -9,6 +9,7 @@ import {
   VideoTrack,
 } from '@livekit/components-react';
 import { Track } from 'livekit-client';
+import { UserButton } from '@clerk/nextjs';
 import ThemeButton from '../ThemeButton';
 
 function AvatarIcon() {
@@ -40,7 +41,6 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
   const [username, setUsername] = useState('');
   const [tempUsername, setTempUsername] = useState('');
   const [usernameError, setUsernameError] = useState('');
-  const [picture, setPicture] = useState('');
   const popupRef = useRef<HTMLDialogElement>(null);
   const usernameRef = useRef<HTMLInputElement>(null);
 
@@ -126,11 +126,6 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
     popupRef.current?.close();
   }
 
-  function handlePicture(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (file) setPicture(URL.createObjectURL(file));
-  }
-
   const viewerCount = participants.length;
 
   if (phase === 'ended' && isSeller) {
@@ -165,14 +160,10 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
           </span>
           <ThemeButton />
           {isSeller ? (
-            <label className="picture">
-              <span className="avatar" style={picture ? { backgroundImage: `url("${picture}")` } : undefined} aria-hidden="true"><AvatarIcon /></span>
-              <span className="label">{picture ? 'Change picture' : 'Add profile picture'}</span>
-              <input className="visually-hidden" type="file" accept="image/*" aria-label="Choose a profile picture" onChange={handlePicture} />
-            </label>
+            <UserButton />
           ) : (
-            <button className="picture" type="button" onClick={openPopup} aria-label={username ? `${username}, change username or picture` : 'Choose a username'}>
-              <span className="avatar" style={picture ? { backgroundImage: `url("${picture}")` } : undefined} aria-hidden="true"><AvatarIcon /></span>
+            <button className="picture" type="button" onClick={openPopup} aria-label={username ? `${username}, change username` : 'Choose a username'}>
+              <span className="avatar" aria-hidden="true"><AvatarIcon /></span>
               <span className="label">{username || 'Choose username'}</span>
             </button>
           )}
@@ -253,11 +244,6 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
           <h2 id="popup-title">Choose a username</h2>
           <p>It’s temporary. You only need one to chat.</p>
           <form onSubmit={handleUsernameSubmit} noValidate>
-            <label className="picture">
-              <span className="avatar big" style={picture ? { backgroundImage: `url("${picture}")` } : undefined} aria-hidden="true"><AvatarIcon /></span>
-              <span>{picture ? 'Change picture' : 'Add profile picture'}</span>
-              <input className="visually-hidden" type="file" accept="image/*" aria-label="Choose a profile picture" onChange={handlePicture} />
-            </label>
             <label htmlFor="username">Username</label>
             <input className="field" id="username" ref={usernameRef} name="username" type="text" maxLength={20} autoComplete="off" aria-describedby="username-error" value={tempUsername} onChange={(event) => { setTempUsername(event.target.value); setUsernameError(''); }} />
             <p className="error" id="username-error" role="alert">{usernameError}</p>
