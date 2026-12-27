@@ -93,6 +93,9 @@ svg { flex: none; }
 .sun { display: none; }
 :root[data-theme="dark"] .sun { display: block; }
 :root[data-theme="dark"] .moon { display: none; }
+.theme-label-dark { display: none; }
+:root[data-theme="dark"] .theme-label-light { display: none; }
+:root[data-theme="dark"] .theme-label-dark { display: inline; }
 
 .header { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 24px; background: var(--bg); color: var(--text); }
 .brand { font-size: 20px; font-weight: 600; letter-spacing: -.015em; text-decoration: none; }

@@ -156,7 +156,7 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
               <path d="M1.8 10S4.8 4.5 10 4.5 18.2 10 18.2 10 15.2 15.5 10 15.5 1.8 10 1.8 10z" />
               <circle cx="10" cy="10" r="2.4" />
             </svg>
-            <span><span>{viewerCount}</span> <span className="word">watching</span></span>
+            <span><span>{viewerCount-1}</span> <span className="word">watching</span></span>
           </span>
           <ThemeButton />
           {isSeller ? (
