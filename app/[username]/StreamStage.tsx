@@ -122,6 +122,10 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
       usernameRef.current?.focus();
       return;
     }
+    if (value.toLowerCase() === 'seller') {
+      setUsernameError('That username is reserved.');
+      return;
+    }
     setUsername(value);
     popupRef.current?.close();
   }
@@ -156,7 +160,7 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
               <path d="M1.8 10S4.8 4.5 10 4.5 18.2 10 18.2 10 15.2 15.5 10 15.5 1.8 10 1.8 10z" />
               <circle cx="10" cy="10" r="2.4" />
             </svg>
-            <span><span>{viewerCount-1}</span> <span className="word">watching</span></span>
+            <span><span>{viewerCount - 1}</span> <span className="word">watching</span></span>
           </span>
           <ThemeButton />
           {isSeller ? (
@@ -240,11 +244,11 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
       </main>
 
       {!isSeller ? (
-          <dialog className="popup m-auto" ref={popupRef} aria-labelledby="popup-title" onCancel={() => setTempUsername(username)}>
-            <h2 id="popup-title ">Choose a username</h2>
-            <p>It’s temporary. You only need one to chat.</p>
-            <form onSubmit={handleUsernameSubmit} noValidate>
-              <label htmlFor="username">Username</label>
+        <dialog className="popup m-auto" ref={popupRef} aria-labelledby="popup-title" onCancel={() => setTempUsername(username)}>
+          <h2 id="popup-title ">Choose a username</h2>
+          <p>It’s temporary. You only need one to chat.</p>
+          <form onSubmit={handleUsernameSubmit} noValidate>
+            <label htmlFor="username">Username</label>
             <input className="field" id="username" ref={usernameRef} name="username" type="text" maxLength={20} autoComplete="off" aria-describedby="username-error" value={tempUsername} onChange={(event) => { setTempUsername(event.target.value); setUsernameError(''); }} />
             <p className="error" id="username-error" role="alert">{usernameError}</p>
             <button className="button action" type="submit">{username ? 'Save' : 'Join the chat'}</button>
