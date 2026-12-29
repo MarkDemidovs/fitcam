@@ -222,7 +222,7 @@ export default function StreamStage({ isSeller }: { isSeller: boolean }) {
               return (
                 <div className="message" key={message.id || message.timestamp}>
                   <span className="avatar small" aria-hidden="true"><AvatarIcon /></span>
-                  <div>{sender && <b>{sender}</b>}<span className="text">{text}</span></div>
+                  <div>{sender && <b className={sender === 'Seller' ? 'seller-name' : undefined}>{sender}</b>}<span className="text">{text}</span></div>
                 </div>
               );
             })}
